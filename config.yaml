@@ -1,0 +1,95 @@
+name: full
+data:
+  nwb_file: sub-Jenkins_ses-large_desc-train_behavior+ecephys.nwb
+  dandiset: "000138"
+  version: "0.220113.0407"
+  dandi_asset_id: e67b57b2-e9ad-4d95-b9e3-1262997360dc
+  sha256: 1188ddf5b822dd9ac49afb8916f4b42a85867613cf7f169d0b04a1d1aeecd700
+  split: {train: 350, val: 75, test: 75}
+  split_seed: 0
+  min_rate_hz: 0.5
+hmm:
+  K: [4, 8, 16]
+  restarts: 3
+  init_iters: 100
+  block: 25
+  tol: 1.0e-6
+  patience: 2
+  max_iters: 3000
+synthetic:
+  test_sequences: 2000
+  seeds: {train: 201, val: 202, test: 203}
+model: {d: 128, heads: 4, ff: 512, layers: 2, p: 0.1}
+train:
+  batch: 64
+  weight_decay: 0.01
+  grad_clip: 1.0
+  lr_grid: [3.0e-4, 1.0e-3]
+  base_epochs: 30
+  budget_multiple: 2
+  extension_multiple: 4
+  extension_threshold: 0.02
+  evals_per_epoch: 2
+  train_eval_sequences: 512
+  seeds: [0, 1, 2]
+  pilot_seed: 0
+baselines:
+  windows: [1, 4, 8, 16, 32, 64]
+  alphas: [0.0, 0.25, 0.5, 0.75, 1.0]
+regularizer:
+  anchors: 2000
+  seed: 0
+  n_pca: 50
+  knn: 15
+  decay: 40
+  gamma: 1
+  lambdas: [0.01, 0.1]
+  anchor_batch: 128
+  warmup_epochs: 3
+  heldout_windows: 1500
+analysis:
+  n_test_points: 20000       # capped at the number of eligible recordings test points
+  n_val_points: 8000
+  n_train_points: 20000
+  n_pairs: 100000
+  n_knn: 5000
+  n_untrained: 3
+  spectral_points: 5000
+  within_min_points: 50
+  show_points: 3000
+  phate_knn: 30
+
+# `python run.py --smoke` overrides the above with a generated fixture and tiny settings
+smoke:
+  name: smoke
+  data:
+    nwb_file: null
+    split: {train: 42, val: 9, test: 9}
+  hmm: {K: [3], restarts: 2, init_iters: 10, block: 5, tol: 1.0e-4, patience: 2, max_iters: 200}
+  synthetic: {test_sequences: 40, seeds: {train: 201, val: 202, test: 203}}
+  model: {d: 32, heads: 2, ff: 64}
+  train:
+    batch: 16
+    base_epochs: 2
+    train_eval_sequences: 64
+    seeds: [0, 1]
+  baselines:
+    windows: [1, 8, 64]
+    alphas: [0.0, 0.5, 1.0]
+  regularizer:
+    anchors: 200
+    n_pca: 20
+    knn: 5
+    anchor_batch: 32
+    heldout_windows: 150
+  analysis:
+    n_test_points: 600
+    n_val_points: 300
+    n_train_points: 800
+    n_pairs: 3000
+    n_knn: 300
+    n_untrained: 2
+    spectral_points: 400
+    within_min_points: 20
+    show_points: 200
+    phate_knn: 10
